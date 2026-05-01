@@ -77,7 +77,7 @@ In case your CSS instincts are kicking in:
 - Setting both `width` (dynamic) and `w` (raw) is an error — dynamic sizing replaces, not supplements, raw sizing. Same for `height`/`h`, margins, and paddings.
 - Padding lives on the parent and only affects how children's percentage sizes/positions resolve. There is no "content-box" mode where adding padding makes the element grow.
 - `alignChildren` only sets a default for children that don't set their own `alignX` / `alignY`. There's no equivalent of `align-content` (which only matters with wrapping anyway).
-- Spacing is *between* children by default. Set [`spaceAround`](#elementspacearound-readwrite--boolean) to `true` for the equivalent of `justify-content: space-evenly`'s edge half-gaps.
+- Spacing is *between* children by default. Set [`spaceAround`](#elementspacearound-readwrite--boolean) to `true` for the equivalent of `justify-content: space-evenly` — full-size gaps before the first child and after the last, equal in size to the gaps between children. (There's no built-in equivalent of CSS `space-around`'s half-edges; if you need it, fake it with parent padding.)
 
 ---
 
