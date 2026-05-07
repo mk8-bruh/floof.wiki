@@ -49,7 +49,7 @@ or
 local Cat = Animal:class("Cat")
 ```
 
-Classes and instances are not plain tables — they have an internal record (kept in a weak-keyed registry) that stores their type, id, name (for classes), superclass, getters, setters and metamethods. Use the [type-introspection helpers](#type-introspection) ([`floof.isClass`](#floofisclassvalue--boolean), [`floof.isInstance`](#floofisinstancevalue--boolean), etc.) to inspect them rather than peeking at fields directly.
+Classes and instances are not plain tables — floof tracks them internally and remembers their type, name, superclass, getters, setters and metamethods. Use the [type-introspection helpers](#type-introspection) ([`floof.isClass`](#floofisclassvalue--boolean), [`floof.isInstance`](#floofisinstancevalue--boolean), etc.) to inspect them rather than peeking at fields directly.
 
 ### Properties
 
@@ -161,8 +161,11 @@ Whether `value` is an instance of any floof class.
 ### `floof.getClass(instance)` → `class | nil`
 Returns the class of an instance, or `nil` for non-instances.
 
-### `floof.getInstance(id)` → `instance | nil`
-Looks up an instance by its internal id (the hex string from `tostring(table)`). The id table is weak-valued — collected instances vanish from the lookup.
+### `floof.getAddress(value)` → `string | nil`
+Returns the internal address of a floof class or instance (the hex string Lua assigns to every table in `tostring(t) -> "table: 0xabc123"`). Returns `nil` for non-floof values.
+
+### `floof.getInstance(address)` → `instance | nil`
+Looks up an instance by its internal address.
 
 ### `floof.instanceOf(value, class?)` → `boolean`
 Whether `value` is an instance of `class` or any of its subclasses. Passing `class == floof` matches values that were constructed without a class; passing `class == nil` matches values that are not floof instances at all (i.e. plain Lua values).
@@ -180,7 +183,7 @@ Whether `value` can be invoked: a function, a class, an instance with a `call` m
 Whether `value` supports the operator named `op` (one of the floof operator names; `concat` is excluded). Numbers always return `true` for the arithmetic operators; classes/instances are checked for the relevant metamethod; tables are checked for the underlying Lua metamethod.
 
 ### `floof.getNamed(name)` → `class | nil`
-Returns the named class registered with that name, or `nil`. The named registry is weak-valued. Indexing the module table itself (`floof.MyClass`) is equivalent.
+Returns the class registered with that name, or `nil` (if no such class exists or it has been garbage-collected). Indexing the module table itself (`floof.MyClass`) is equivalent.
 
 ---
 
@@ -268,7 +271,7 @@ These are normally invoked through indexing (`obj[key]` / `obj[key] = v`), but c
 ### `floof.get(...)` → value
 Resolves a read on `obj`:
 
-1. Special keys: `id`, `super`, `class` (instance only), `name` (class only) — return the value directly from the internal record.
+1. Special keys: `super`, `class` (instance only), `name` (class only) — return the corresponding floof-tracked value directly.
 2. `__get_xxx` / `__set_xxx` / `__xxx` keys return the resolved getter / setter / metamethod.
 3. A registered getter, called with `(self)`.
 4. The raw stored value (`rawget`).
@@ -279,7 +282,7 @@ Resolves a read on `obj`:
 Resolves a write on `obj`:
 
 1. `__get_xxx` / `__set_xxx` / `__xxx` keys assign the corresponding accessor / metamethod.
-2. Keys that name a private/registry field raise a `Field "X" is protected` error.
+2. Keys that name a protected floof-tracked field raise a `Field "X" is protected` error.
 3. A registered setter, called with `(self, value)`.
 4. A property with only a getter raises a `Property "X" of X is read-only` error.
 5. The class chain's `set` metamethod, called with `(self, key, value)`.
@@ -312,7 +315,7 @@ Returns a reusable iterator factory: `function(start, includeStart) ... end`. Sa
 
 ## Global instance iterators
 
-These walk every instance currently kept alive by floof's weak registry. The order is `pairs`-defined (i.e. essentially undefined).
+These walk every floof instance currently in memory. The order is unspecified.
 
 ### `floof.instances()` → iterator
 Iterates every floof instance.

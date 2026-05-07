@@ -47,7 +47,7 @@ Constructs a new `Object`. When called as `Object(...)`, this triggers the [`ini
 
 Newly-constructed objects are added to the root automatically (they become children of the `Object` class) unless `data.parent` was set during construction.
 
-> ⚠ **Do not override `Object`'s `__init` metamethod** (whether on the `Object` class itself or on any subclass). `Object:__init` performs all of the framework's bookkeeping — wiring up the private state, applying `data`, attaching to a parent, firing the lifecycle events, and so on — and replacing it will leave instances in a broken state.
+> ⚠ **Do not override `Object`'s `__init` metamethod** (whether on the `Object` class itself or on any subclass). `Object:__init` does all of the framework's setup — applying `data`, attaching to a parent, firing the lifecycle events, and so on — and replacing it will leave instances in a broken state.
 >
 > If you want to run code when an instance is built, hook one of the lifecycle events instead:
 >
@@ -61,15 +61,14 @@ Whether this instance has finished its `init` setup. Useful inside event handler
 
 When an object is constructed, the following sequence runs:
 
-1. The private record is initialised
-2. `"constructed"`
-3. `data` is assigned key by key
-4. if `parent` was not set, the object is added to the root (the `Object` class)
-5. `"initialized"`
-6. if LÖVE is already running (`Object_p.isLoaded`), the `"load"` handler / callback fires
-7. `"addedto"`, `"added"` (on the parent) — or `"orphaned"` if the object has no parent
-8. if active, the `"activated"` handler / callback fires and a hover check is performed
-9. each remaining positional argument is parented under this object
+1. `"constructed"` fires
+2. `data` is assigned key by key
+3. if `parent` was not set, the object is added to the root (the `Object` class)
+4. `"initialized"` fires
+5. if LÖVE is already running, the `"load"` handler / callback fires
+6. `"addedto"`, `"added"` (on the parent) — or `"orphaned"` if the object has no parent
+7. if active, the `"activated"` handler / callback fires and a hover check is performed
+8. each remaining positional argument is parented under this object
 
 ### `Object` lifecycle callbacks
 
@@ -77,7 +76,7 @@ These are looked up as fields on the object (or inherited from its class) and in
 
 | name | timing | parameters |
 |---|---|---|
-| `constructed`  | After the private record is allocated. | — |
+| `constructed`  | At the start of construction, before any `data` keys are applied. | — |
 | `initialized`  | After `data` has been applied. | — |
 | `load`         | When the LÖVE main loop starts (or immediately on construction if already running). | `arg, unfilteredArg` |
 | `quit`         | When LÖVE is asked to quit. Returning truthy blocks the quit. | `...` (LÖVE's quit args) |
@@ -353,7 +352,7 @@ You normally don't need to call this directly — the main loop calls it after `
 
 ## Event handlers
 
-`Object` exposes a global event-handler registry — a way to subscribe a function to an event name without having to define a method on every receiver. Handlers are keyed by event name, optionally constrained to a class / instance "who", and ordered by priority.
+`Object` exposes a global event-handler system — a way to subscribe a function to an event name without having to define a method on every receiver. Handlers are keyed by event name, optionally constrained to a class / instance "who", and ordered by priority.
 
 ### `Object.registerHandler([who?,] event, handler, priority?)`
 Registers a handler. If `who` is a class or instance, the handler runs only when the event fires for `who` (or any subclass / instance). If omitted, the handler runs for dispatches of `event` without a target. `priority` defaults to `0`; higher runs earlier.

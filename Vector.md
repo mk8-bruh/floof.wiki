@@ -49,7 +49,7 @@ Parses a string of the form `(x, y)`, `[x, y]`, `{x; y}`, `x, y` etc. into a vec
 | `atan2`  | number | `math.atan2(y, x)` — direction in radians, in `(-π, π]`. |
 | `normal` | vector | The unit vector pointing in the same direction. For `(0, 0)` and unit-length vectors, returns the vector itself. |
 
-Reading any other field returns `nil`. Reading the special key `instance` is suppressed (it would otherwise leak the registry's self-reference).
+Reading any other field returns `nil`.
 
 ## Methods
 
@@ -117,5 +117,5 @@ Any unsupported operand combination raises an error naming the operation and the
 ## Things to watch out for
 
 - Because vectors are interned by their stringified components, comparing `Vector(0.1 + 0.2, 0)` to `Vector(0.3, 0)` is still a comparison of *floats* — they will not be the same instance, because floating-point addition is imprecise.
-- The intern cache is **not** weak: every vector ever created stays in memory for the life of the program. This is normally fine, because most programs use a small set of vectors, but be careful if you generate vectors from continuously changing values (e.g. mouse positions every frame) — they will accumulate.
+- Every vector ever created stays in memory for the life of the program (because they're cached and reused). This is normally fine, since most programs use a small bounded set of vectors, but be careful if you generate vectors from continuously changing values (e.g. mouse positions every frame) — they will accumulate.
 - Trying to change a vector's components (`v.x = 5`) raises a `Cannot mutate vectors` error. Build a new vector with a constructor or operator instead (e.g. `v = Vector(5, v.y)`).
