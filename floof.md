@@ -10,6 +10,7 @@ The module table is locked: assigning to it (`floof.foo = …`) does nothing (it
 
 - [Concepts](#concepts)
   - [Classes and instances](#classes-and-instances)
+  - [Built-in properties](#built-in-properties)
   - [Properties](#properties)
   - [Metamethods](#metamethods)
   - [Operators](#operators)
@@ -50,6 +51,29 @@ local Cat = Animal:class("Cat")
 ```
 
 Classes and instances are not plain tables — floof tracks them internally and remembers their type, name, superclass, getters, setters and metamethods. Use the [type-introspection helpers](#type-introspection) ([`floof.isClass`](#floofisclassvalue--boolean), [`floof.isInstance`](#floofisinstancevalue--boolean), etc.) to inspect them rather than peeking at fields directly.
+
+### Built-in properties
+
+A few read-only properties are always available on every class and instance. They take precedence over any user-defined field with the same name — so don't try to assign your own value to these keys.
+
+| key | available on | value |
+|---|---|---|
+| `class` | instances | The class this instance was constructed from, or `nil` if the instance was constructed with no class (i.e. `floof.construct(floof, ...)`). |
+| `name`  | classes   | The class's name (the string passed to `floof.class(super, name)`), or `nil` for anonymous classes. |
+| `super` | both      | For a class: its direct superclass (or `nil`). For an instance: the superclass of its class (i.e. one step up from `self.class`), useful for `super`-style calls inside overridden methods. |
+
+The internal address (the hex string from `tostring(table)`) is **not** exposed as a property — get it via [`floof.getAddress`](#floofgetaddressvalue--string--nil) instead. That leaves the key `id` free for your own use.
+
+```lua
+local Animal = floof:class("Animal")
+local Cat    = Animal:class("Cat")
+local kitty  = Cat()
+
+print(Cat.name)            -- "Cat"
+print(Cat.super)           -- "class: Animal"
+print(kitty.class)         -- "class: Cat"
+print(kitty.super)         -- "class: Animal"
+```
 
 ### Properties
 
@@ -271,7 +295,7 @@ These are normally invoked through indexing (`obj[key]` / `obj[key] = v`), but c
 ### `floof.get(...)` → value
 Resolves a read on `obj`:
 
-1. Special keys: `super`, `class` (instance only), `name` (class only) — return the corresponding floof-tracked value directly.
+1. [Built-in properties](#built-in-properties) (`super`, `class` on instances, `name` on classes) — return the corresponding floof-tracked value directly.
 2. `__get_xxx` / `__set_xxx` / `__xxx` keys return the resolved getter / setter / metamethod.
 3. A registered getter, called with `(self)`.
 4. The raw stored value (`rawget`).
