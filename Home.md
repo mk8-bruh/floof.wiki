@@ -9,7 +9,7 @@ A Lua framework providing a class system with single inheritance, properties (ge
 | Page | Description |
 |---|---|
 | [floof](floof) | The root module. Class system, type checks, property/metamethod helpers, iteration. |
-| [Vector](Vector) | Immutable, interned 2D vectors with arithmetic and geometric operations. |
+| [Vector](Vector) | Immutable 2D vectors with arithmetic and geometric operations. |
 | [Array](Array) | Mutable / immutable (`Proxy`) ordered list with functional helpers. |
 | [Object](Object) | `LÖVE`-aware base class for hierarchical scene objects, input, hover/press, drawing, listeners and event handlers. |
 | [Element](Element) | Extends `Object` with layout, padding/margin, alignment, justification, scrolling and layout sorting. |
