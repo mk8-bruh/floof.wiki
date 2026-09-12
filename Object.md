@@ -322,6 +322,8 @@ Iterate the entire global listener chain forward (from the first listener) / bac
 
 Manually dispatches an event named `name` through the listener chain. Only invokes active, listening receivers. On the class, this is what the main loop calls for forwarded events; on instances, only that instance's chain is walked.
 
+A receiver **consumes** the event by returning a truthy value from its callback: the remaining listeners are skipped, LÖVE's own callback for that event is not invoked, and `listenerEvent` returns `true`. Only a [callable](floof#floofiscallablevalue--boolean) callback can consume; a non-callable field of the same name is still read but never stops the chain.
+
 ## Messaging
 
 Each of these calls an instance method named `name` on a set of receivers, forwarding the trailing arguments. They differ in scope and in whether inactive objects are skipped.
